@@ -1,0 +1,144 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Alpine.js : masquer tout élément [x-cloak] jusqu'à l’hydratation (évite le flash des modales x-show) */
+[x-cloak] {
+    display: none !important;
+}
+
+/* ═══ Sidebar / layout (fusion item actif ↔ zone principale) ═══
+   Mobile (≤767px) : pas de marge négative ni encoches — évite débordements
+   et barre de défilement horizontale ; fond actif simple. */
+:root {
+    --sidebar-bg: #001233;
+    --sidebar-border: #0a2a5e;
+    --sidebar-content-bg: #e9ecef;
+    --sidebar-link-muted: #8899bb;
+    --sidebar-link-active-fg: #001233;
+    --sidebar-hover-bg: #023e8a;
+    --sidebar-notch-radius: 12px;
+    --sidebar-pill-radius: 18px;
+    --sidebar-main-radius: 28px;
+}
+
+.sidebar-aside {
+    background-color: var(--sidebar-bg);
+    border-color: var(--sidebar-border);
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+}
+
+@layer components {
+    .app-main-shell {
+        border-top-left-radius: var(--sidebar-main-radius);
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+        min-width: 0;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        /* Espace ≥ rayon des encoches (::before/::after) pour éviter le chevauchement */
+        gap: 0.75rem;
+        /* Conserve le scroll si besoin, mais masque la barre visuelle à droite */
+        -ms-overflow-style: none; /* IE/Edge legacy */
+        scrollbar-width: none; /* Firefox */
+    }
+
+    .sidebar-nav::-webkit-scrollbar {
+        display: none; /* Chrome/Safari/Opera */
+    }
+
+    .sidebar-nav__link {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 600;
+        color: var(--sidebar-link-muted);
+        text-decoration: none;
+        transition:
+            background-color 0.28s ease,
+            color 0.28s ease,
+            margin 0.28s ease,
+            padding 0.28s ease,
+            border-radius 0.28s ease,
+            box-shadow 0.28s ease;
+    }
+
+    .sidebar-nav__link:not(.sidebar-nav__link--active):hover {
+        color: #fff;
+        background-color: var(--sidebar-hover-bg);
+    }
+
+    .sidebar-nav__link--active {
+        z-index: 2;
+        color: var(--sidebar-link-active-fg);
+        background-color: var(--sidebar-content-bg);
+        margin-right: -0.75rem;
+        padding-right: calc(0.75rem + 0.75rem);
+        border-radius: var(--sidebar-pill-radius) 0 0 var(--sidebar-pill-radius);
+        box-shadow: none;
+    }
+
+    .sidebar-nav__link--active:hover {
+        color: var(--sidebar-link-active-fg);
+        background-color: var(--sidebar-content-bg);
+        
+    }
+
+    /* Encoches concaves (violet) au-dessus / au-dessous de l’item actif */
+    .sidebar-nav__link--active::before,
+    .sidebar-nav__link--active::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        width: var(--sidebar-notch-radius);
+        height: var(--sidebar-notch-radius);
+        background-color: var(--sidebar-bg);
+        pointer-events: none;
+        transition: opacity 0.28s ease;
+    }
+
+    .sidebar-nav__link--active::before {
+        top: calc(-1 * var(--sidebar-notch-radius));
+        /* Coin bas-gauche du bloc : courbe entre violet (au-dessus) et pastille active */
+        border-radius: 0 0 0 var(--sidebar-notch-radius);
+    }
+
+    .sidebar-nav__link--active::after {
+        bottom: calc(-1 * var(--sidebar-notch-radius));
+        /* Coin haut-gauche du bloc : courbe entre pastille active et violet (en dessous) */
+        border-radius: var(--sidebar-notch-radius) 0 0 0;
+    }
+}
+
+@media (max-width: 1023px) {
+    .app-main-shell {
+        border-top-left-radius: 0;
+    }
+}
+
+@media (max-width: 767px) {
+
+    .sidebar-nav__link--active {
+        margin-right: 0;
+        padding-right: 0.75rem;
+        border-radius: 0.75rem;
+    }
+
+    .sidebar-nav__link--active::before,
+    .sidebar-nav__link--active::after {
+        display: none;
+    }
+}
